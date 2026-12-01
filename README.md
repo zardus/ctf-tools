@@ -222,6 +222,10 @@ The ordinary package set is available on both `x86_64-linux` and
 as unsupported are omitted from the ARM package set instead of making the
 whole profile fail to evaluate.
 
+`dsniff` and `rappel` use the October 8, 2026 nixpkgs revision on both
+architectures. Later nixpkgs removed `dsniff` for a security issue and marked
+`rappel` broken on ARM.
+
 The generated `cross2-*` and `crosstool-ng-*` toolchain outputs are x86_64-only.
 ARM packages are evaluated by CI, but are not built or uploaded to the
 size-limited ctftools Cachix cache; ARM users build repository-packaged tools

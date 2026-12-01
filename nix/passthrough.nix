@@ -9,12 +9,9 @@
 # below with what it repairs; the long-term fix for all of them is to land the
 # same change in nixpkgs and shrink the entry back to a bare re-export.
 #
-# Validated present in nixpkgs-unstable (2026-09). If nixpkgs renames or drops
-# one of these, move it into nix/pkgs/<tool>/default.nix as a real derivation --
-# but then delete the entry here: flake.nix computes `passthrough // custom`, so
-# a name defined in both places resolves to nix/pkgs and the attribute here
-# becomes dead, misleading code.
-{ pkgs }:
+# When moving a tool to nix/pkgs/<tool>/default.nix, remove its entry here.
+# Local packages take precedence over these exports in flake.nix.
+{ pkgs, pinnedPkgs }:
 
 let
   inherit (pkgs) lib;
@@ -62,7 +59,7 @@ in
   });
 
   dislocker            = pkgs.dislocker;
-  dsniff               = pkgs.dsniff;
+  dsniff               = pinnedPkgs.dsniff;
   elfkickers           = pkgs.elfkickers;
   exiftool             = pkgs.exiftool;
   feroxbuster          = pkgs.feroxbuster;
@@ -158,7 +155,7 @@ in
   pwntools             = py.pwntools;
   qemu                 = pkgs.qemu;
   radare2              = pkgs.radare2;
-  rappel               = pkgs.rappel;
+  rappel               = pinnedPkgs.rappel;
   rizin                = pkgs.rizin;
   ropper               = py.ropper;
 

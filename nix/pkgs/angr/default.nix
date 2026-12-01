@@ -1,31 +1,15 @@
-# angr — binary analysis platform.
-#
-# The pre-nix tool exposed exactly two commands, `angr-python` and
-# `angr-ipython`: a Python interpreter and an IPython REPL that could
-# `import angr` (angr/install did `pipx install angr` and then pip-installed
-# ipython into that venv). nixpkgs only has the *library*
-# `python3Packages.angr`, whose sole console script is `angr`, and installing a
-# library derivation into a profile does not put angr on any interpreter's
-# sys.path. So build an interpreter environment and re-export the old names,
-# plus upstream's `angr` CLI.
+# Keep the original angr-python and angr-ipython launchers alongside the angr CLI.
 { lib
 , callPackage
 , runCommand
 }:
 
 let
-  # python312 with a buildable angr — see ./python.nix.
   python = callPackage ./python.nix { };
-
-  # angr's two extras that are actually available here: `unicorn` (the native
-  # unicorn engine -- without it angr logs "unicorn support disabled" on every
-  # start and falls back to VEX-only execution) and `angrDB` (the sqlalchemy
-  # project database). The `llm`/`keystone`/`telemetry` extras are left out;
-  # nothing in the pre-nix tool used them.
   env = python.withPackages (ps:
     [ ps.angr ps.ipython ]
     ++ ps.angr.optional-dependencies.unicorn
-    ++ ps.angr.optional-dependencies.angrDB);
+    ++ ps.angr.optional-dependencies.angrdb);
 in
 runCommand "angr-${python.pkgs.angr.version}"
 {

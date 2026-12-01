@@ -3,6 +3,9 @@
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
+    # Later nixpkgs removed dsniff for a security issue and marked rappel broken on ARM.
+    nixpkgs-pinned-tools.url =
+      "github:NixOS/nixpkgs/8edc0c72e3a38faf5434e40d1f19431125fe4b30";
     # cross2 and crosstool are intentionally excluded from global upgrades.
     # Keep their whole package scope on the last validated nixpkgs revision.
     nixpkgs-toolchains.url =
@@ -26,7 +29,7 @@
     extra-trusted-public-keys = [ "ctftools.cachix.org-1:sBvy7vTAU6dLkJJizYtgYh4/NzpxjwRBrBGJLrVAzgA=" ];
   };
 
-  outputs = { self, nixpkgs, nixpkgs-toolchains, nixpkgs-py2 }:
+  outputs = { self, nixpkgs, nixpkgs-pinned-tools, nixpkgs-toolchains, nixpkgs-py2 }:
     let
       systems = [ "x86_64-linux" "aarch64-linux" ];
       lib = nixpkgs.lib;
@@ -72,12 +75,12 @@
       # official cache has them.
       ciOverriddenPassthroughs = [ "dirsearch" ];
 
-      # Attribute names of the nixpkgs passthroughs. Only the names are needed
-      # here and they don't depend on the package set (every value in that file
-      # is a lazy thunk that attrNames never forces), so an empty `pkgs` is
-      # enough — which keeps this usable from the system-independent outputs.
-      passthroughNames =
-        builtins.attrNames (import ./nix/passthrough.nix { pkgs = { }; });
+      passthrough = forAll ({ system, pkgs, ... }: import ./nix/passthrough.nix {
+        inherit pkgs;
+        pinnedPkgs = nixpkgs-pinned-tools.legacyPackages.${system};
+      });
+      # Names are the same on both systems. attrNames leaves the packages lazy.
+      passthroughNames = builtins.attrNames passthrough.x86_64-linux;
 
       # Human-facing tools, as distinct from the generated cross-toolchain
       # variants and aggregate profile outputs.
@@ -154,8 +157,6 @@
             inherit system;
             config.allowUnfree = true;
           };
-          # tools we take straight from nixpkgs (see nix/passthrough.nix)
-          passthrough = import ./nix/passthrough.nix { inherit pkgs; };
           # tools with a hand-written derivation under nix/pkgs/<name>/default.nix.
           # pkgsPy2 is put in the callPackage *scope* (auto-args), so it is
           # forwarded (via intersectAttrs) only to the tools whose function
@@ -192,7 +193,7 @@
           # without explicit platform metadata remain available, as usual in
           # nixpkgs. ARM outputs are intentionally not pushed to our Cachix
           # cache: see the evaluation-only guard in .github/workflows/nix.yml.
-          unfiltered = passthrough // custom // toolchainOutputs;
+          unfiltered = passthrough.${system} // custom // toolchainOutputs;
           available = lib.filterAttrs (n: pkg:
             (system == "x86_64-linux" || n != "cross2")
             && (system != "aarch64-linux" || !(builtins.elem n aarch64Unsupported))
@@ -215,8 +216,7 @@
           #
           # Deliberately left out — install them individually with
           # `nix profile install .#<tool>`: burpsuite (a ~700 MB unfree jar) and
-          # angr/angr-management (~1 h of uncached source builds); nobody wants
-          # either of those pulled in by a bare `nix profile install .`.
+          # angr/angr-management (large Python and Qt dependencies).
           default = pkgs.buildEnv {
             name = "ctf-tools";
             paths = builtins.attrValues (lib.getAttrs supportedDefaultNames available);
@@ -242,11 +242,10 @@
       # overrides that need a distinct build are promoted into ciTargets.
       ciPassthroughCheck = forAll ({ system, pkgs, ... }:
         let
-          candidates = import ./nix/passthrough.nix { inherit pkgs; };
           available = lib.filterAttrs (n: pkg:
             (system != "aarch64-linux" || !(builtins.elem n aarch64Unsupported))
             && lib.meta.availableOn pkgs.stdenv.hostPlatform pkg
-          ) candidates;
+          ) passthrough.${system};
         in lib.concatStringsSep "\n"
           (lib.mapAttrsToList (n: v: "${n} ${v.drvPath}") available));
     };
