@@ -29,7 +29,6 @@ Trust me, I was as skeptical as you are for years, but it is the way.
 | binary | [forkever](https://github.com/haxkor/forkever) | Debugger with fork-based checkpoints for exploit development. | <!--tool-->
 | binary | [ida](https://hex-rays.com/ida-free) | Decompilation and reversing tool (proprietary: you download it yourself — drop the Hex-Rays tarball in `~/Downloads`, or set `IDA_HOME` to an unpacked install). | <!--tool-->
 | binary | [ida-pro-mcp](https://github.com/mrexodia/ida-pro-mcp) | MCP server that drives IDA Pro (headless via idalib, or attached to a running IDA; set up with `ida --activate-idalib`). | <!--tool-->
-| binary | [kuna](https://github.com/Noelo-Lab/kuna) | An agent-first decompiler in Rust, originally ported from Ghidra's decompiler. | <!--tool-->
 | binary | [manticore](https://github.com/trailofbits/manticore) | ![Last Build](https://img.shields.io/docker/v/ctftools/manticore?label=built) Manticore is a prototyping tool for dynamic binary analysis, with support for symbolic execution, taint analysis, and binary instrumentation. | <!--tool-->
 | binary | [patchkit](https://github.com/lunixbochs/patchkit) | Python toolkit for patching ELF binaries. | <!--tool-->
 | binary | [preeny](https://github.com/zardus/preeny) | ![Last Build](https://img.shields.io/docker/v/ctftools/preeny?label=built) A collection of helpful preloads (compiled for 64- and 32-bit x86). | <!--tool-->
@@ -89,6 +88,7 @@ Trust me, I was as skeptical as you are for years, but it is the way.
 | binary | [grap](https://github.com/QuoSecGmbH/grap) | Defines and matches graph patterns in binaries. | <!--tool-->
 | binary | [honggfuzz](https://github.com/google/honggfuzz) | General-purpose security-oriented fuzzer. | <!--tool-->
 | binary | [imhex](https://imhex.werwolv.net/) | Extensible graphical hex editor. | <!--tool-->
+| binary | [kuna](https://github.com/Noelo-Lab/kuna) | An agent-first decompiler in Rust, originally ported from Ghidra's decompiler. | <!--tool-->
 | binary | [one_gadget](https://github.com/david942j/one_gadget) | Finds one-shot code-execution gadgets in libc. | <!--tool-->
 | binary | [poke](https://www.jemarch.net/poke) | Extensible editor for structured binary data. | <!--tool-->
 | binary | [pwninit](https://github.com/io12/pwninit) | Automates preparing binary-exploitation challenges. | <!--tool-->

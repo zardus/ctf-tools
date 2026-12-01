@@ -95,6 +95,7 @@ in
   imhex                = pkgs.imhex;
   jadx                 = pkgs.jadx;
   john                 = pkgs.john;
+  kuna                 = pkgs.kuna;
   mitmproxy            = pkgs.mitmproxy;
   msieve               = pkgs.msieve;
   nikto                = pkgs.nikto;
