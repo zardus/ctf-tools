@@ -169,6 +169,9 @@ let
       sed -i "s#^CT_LOCAL_TARBALLS_DIR=.*#CT_LOCAL_TARBALLS_DIR=\"$out\"#" .config
       grep -q '^CT_SAVE_TARBALLS=y' .config || echo 'CT_SAVE_TARBALLS=y' >> .config
 
+      # CI runners sometimes fail the TLS handshake with musl.org.
+      sed -i '/^CT_MUSL_MIRRORS=/s|"$| https://sources.buildroot.net/musl"|' .config
+
       # ct-ng's downloader tries each archive format of a component in the
       # package's preference order and, within a format, every mirror. So a
       # flaky or geo-blocking mirror does not fail the fetch -- it silently

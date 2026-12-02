@@ -141,18 +141,13 @@ jobs:
         run: ./bin/manage-tools search stego | grep -qi steg
       - name: install / list -i / uninstall round-trip
         run: |
-          # No `|| echo 0` fallback: wc -l already prints 0 for a missing
-          # directory, and under the runner's default `bash -eo pipefail` ls's
-          # nonzero status propagates through the pipe, so the fallback would
-          # fire too and make this the two-line string "0\n0".
-          before=$(ls "$HOME/.nix-profile/bin" 2>/dev/null | wc -l)
+          before=$(./bin/manage-tools list -i)
           ./bin/manage-tools install hash-identifier
-          after=$(ls "$HOME/.nix-profile/bin" | wc -l)
-          test "$after" -gt "$before"                       # something got installed
-          ./bin/manage-tools list -i                        # must not error
+          command -v hash-identifier
+          ./bin/manage-tools list -i | grep -Fx hash-identifier
           ./bin/manage-tools uninstall hash-identifier
-          final=$(ls "$HOME/.nix-profile/bin" 2>/dev/null | wc -l)
-          test "$final" -lt "$after"                         # ... and removed
+          after=$(./bin/manage-tools list -i)
+          test "$after" = "$before"
 
   build:
     name: build ${{ matrix.tool }}
