@@ -17,7 +17,7 @@
     nixpkgs-py2.url = "github:NixOS/nixpkgs/nixos-23.05";
   };
 
-  # CI pushes redistributable local tools (`.#ciTargets`) and the toolchain
+  # CI pushes the packages in `.#ciTargets` and the toolchain
   # fleet (`.#ciToolchainTargets`) to Cachix. Upstream packages come from
   # cache.nixos.org.
   # Trusted users pick this up automatically; others run `cachix use ctftools`
@@ -107,7 +107,11 @@
       # Cross2 builds per target in the toolchain matrix. The large proprietary
       # Burp Suite download is available to local builds.
       ciBuildTargets = lib.subtractLists [ "cross2" "burpsuite" ] customNames;
-      ciTargets = builtins.filter canRedistribute self.ciBuildTargets;
+      # Keep publishing Steganabara while upstream's license request is open:
+      # https://github.com/quangntenemy/Steganabara/issues/1
+      ciTargets = builtins.filter
+        (name: name == "steganabara" || canRedistribute name)
+        self.ciBuildTargets;
 
       # These two images predate their tools' move to nixpkgs.
       ciDockerTargets = lib.sort builtins.lessThan

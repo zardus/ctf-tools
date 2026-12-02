@@ -1,6 +1,6 @@
 name: Nix build & cache
 
-# Build local tools, upload redistributable outputs to Cachix, and maintain
+# Build local tools, upload the selected outputs to Cachix, and maintain
 # the existing Docker images. The tools job also checks the nixpkgs exports.
 
 on:

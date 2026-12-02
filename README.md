@@ -64,7 +64,7 @@ Trust me, I was as skeptical as you are for years, but it is the way.
 | web | [burpsuite](http://portswigger.net/burp) | Web proxy to do naughty web stuff. | <!--tool-->
 | web | [subbrute](https://github.com/TheRook/subbrute) | ![Last Build](https://img.shields.io/docker/v/ctftools/subbrute?label=built) A DNS meta-query spider that enumerates DNS records, and subdomains. | <!--tool-->
 | web | [webgrep](https://github.com/dhondta/webgrep) | ![Last Build](https://img.shields.io/docker/v/ctftools/webgrep?label=built) `grep` for Web pages, with JS deobfuscation, CSS unminifying and OCR on images. | <!--tool-->
-| stego | [steganabara](http://www.caesum.com/handbook/stego.htm) | Another image stenography solver. | <!--tool-->
+| stego | [steganabara](https://github.com/quangntenemy/Steganabara) | ![Last Build](https://img.shields.io/docker/v/ctftools/steganabara?label=built) Image steganography analysis tool. | <!--tool-->
 | stego | [stegano-tools](https://github.com/dhondta/stegano-tools) | ![Last Build](https://img.shields.io/docker/v/ctftools/stegano-tools?label=built) A collection of text and image steganography tools (incl LSB, PVD, PIT). | <!--tool-->
 | stego | [stegdetect](http://www.outguess.org/) | ![Last Build](https://img.shields.io/docker/v/ctftools/stegdetect?label=built) Stenography detection/breaking tool. | <!--tool-->
 | stego | [stegosaurus](https://github.com/AngelKitty/stegosaurus) | ![Last Build](https://img.shields.io/docker/v/ctftools/stegosaurus?label=built) A steganography tool for embedding arbitrary payloads in Python bytecode (pyc or pyo) files. | <!--tool-->
@@ -303,12 +303,12 @@ Maybe some kind soul will help!
 
 ## Binary cache
 
-CI pushes redistributable x86_64 packages to the public [ctftools cache](https://ctftools.cachix.org).
+CI pushes the x86_64 packages listed by `nix eval --json .#ciTargets` to the public [ctftools cache](https://ctftools.cachix.org).
 Trusted Nix users pick this up automatically from the flake's `nixConfig`; otherwise run `cachix use ctftools` once (or pass `--accept-flake-config`).
 
 Nixpkgs passthroughs such as `dirsearch` and `kuna` use `cache.nixos.org` on
-both supported architectures. The `df` and `steganabara` packages have build-only
-CI jobs because their metadata marks them as unfree. Install them directly
+both supported architectures. Steganabara is available from Cachix and Docker Hub.
+The `df` package has a build-only CI job and can be installed directly
 from the flake. The public `ida` package
 contains the launcher and MCP integration. Users supply their own IDA installation.
 
