@@ -20,12 +20,14 @@ stdenv.mkDerivation {
     runHook preInstall
     mkdir -p $out/bin
     cp bin/pemcrack $out/bin/pemcrack
+    install -Dm644 LICENSE $out/share/licenses/pemcrack/LICENSE
     runHook postInstall
   '';
 
   meta = {
     description = "Cracks SSL PEM files that hold encrypted private keys";
     homepage = "https://github.com/robertdavidgraham/pemcrack";
+    license = lib.licenses.mit;
     mainProgram = "pemcrack";
     platforms = lib.platforms.unix;
   };

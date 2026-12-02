@@ -1,15 +1,7 @@
 name: Nix build & cache
 
-# Builds our own tool derivations and locally overridden passthroughs
-# (`.#ciTargets`), pushes them to the `ctftools` Cachix cache, and (on non-PR
-# events) builds a per-tool Docker image that installs the tool with Nix.
-#
-# The nixpkgs passthroughs (nix/passthrough.nix) are not rebuilt here —
-# cache.nixos.org already serves them — but they are not unchecked either: the
-# `tools` job forces every one of their drvPaths, which is what turns a nixpkgs
-# rename arriving via a flake.lock bump into a red build instead of a silently
-# broken documented tool. `.#default`, the env `nix profile install .` resolves
-# to, gets its own (real) build for the same reason.
+# Build local tools, upload redistributable outputs to Cachix, and maintain
+# the existing Docker images. The tools job also checks the nixpkgs exports.
 
 on:
   push:
@@ -34,6 +26,8 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       tools: ${{ steps.list.outputs.tools }}
+      cache: ${{ steps.list.outputs.cache }}
+      images: ${{ steps.list.outputs.images }}
       toolchains: ${{ steps.list.outputs.toolchains }}
     steps:
       - uses: actions/checkout@v4
@@ -43,10 +37,12 @@ jobs:
             experimental-features = nix-command flakes
             accept-flake-config = true
       - id: list
-        name: Read .#ciTargets and .#ciToolchainTargets
+        name: Read build and publishing targets
         run: |
           {
-            echo "tools=$(nix eval --json .#ciTargets)"
+            echo "tools=$(nix eval --json .#ciBuildTargets)"
+            echo "cache=$(nix eval --json .#ciTargets)"
+            echo "images=$(nix eval --json .#ciDockerTargets)"
             echo "toolchains=$(nix eval --json .#ciToolchainTargets)"
           } >> "$GITHUB_OUTPUT"
       - name: nixpkgs passthroughs still resolve
@@ -177,6 +173,7 @@ jobs:
             experimental-features = nix-command flakes
             accept-flake-config = true
       - uses: cachix/cachix-action@v15
+        if: contains(fromJSON(needs.tools.outputs.cache), matrix.tool)
         with:
           name: ctftools
           authToken: '${{ secrets.CACHIX_AUTH_TOKEN }}'
@@ -236,10 +233,9 @@ jobs:
   docker:
     name: docker ${{ matrix.tool }}
     needs: [tools, build]
-    # Push images only when we have Docker Hub creds (not on fork PRs). Run even
-    # if some build legs failed — each image installs its own tool from Cachix,
-    # so one tool's failure shouldn't block the rest.
-    if: ${{ always() && github.event_name != 'pull_request' && needs.tools.result == 'success' }}
+    # Only the default branch updates the public latest and dated tags.
+    # Independent images can still publish if a different package fails.
+    if: ${{ always() && github.event_name != 'pull_request' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && needs.tools.result == 'success' }}
     strategy:
       fail-fast: false
       # Docker Hub rejects the burst from starting every image at once with
@@ -248,7 +244,7 @@ jobs:
       # failures below; BuildKit reuses the completed layers between attempts.
       max-parallel: 4
       matrix:
-        tool: ${{ fromJSON(needs.tools.outputs.tools) }}
+        tool: ${{ fromJSON(needs.tools.outputs.images) }}
     runs-on: ubuntu-latest
     steps:
       - name: Generate Dockerfile (Nix installs the tool)

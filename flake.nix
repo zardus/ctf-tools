@@ -17,11 +17,9 @@
     nixpkgs-py2.url = "github:NixOS/nixpkgs/nixos-23.05";
   };
 
-  # Binary cache (the Nix-native replacement for pushing Docker images): CI
-  # builds this repo's own tool derivations and locally overridden passthroughs
-  # (`.#ciTargets`), plus the toolchain fleet (`.#ciToolchainTargets`), and
-  # pushes the results to Cachix so users download prebuilt store paths instead
-  # of compiling. Unchanged nixpkgs passthroughs come from cache.nixos.org.
+  # CI pushes redistributable local tools (`.#ciTargets`) and the toolchain
+  # fleet (`.#ciToolchainTargets`) to Cachix. Upstream packages come from
+  # cache.nixos.org.
   # Trusted users pick this up automatically; others run `cachix use ctftools`
   # or pass --accept-flake-config once.
   nixConfig = {
@@ -56,24 +54,9 @@
       customNames = builtins.attrNames
         (lib.filterAttrs (_: t: t == "directory") (builtins.readDir pkgDir));
 
-      # Tools CI builds and pushes to Cachix. We cache our own derivations plus
-      # passthroughs with repository-local overrides; unchanged nixpkgs
-      # passthroughs are already served by cache.nixos.org and CI only checks
-      # that they still evaluate (see ciPassthroughCheck).
-      #
-      # cross2's `cross2` bundle is a symlink aggregate; the real work is its
-      # per-target cross2-<target> derivations, which build in the toolchains
-      # matrix (not the light per-tool build). Keep the bundle out of ciTargets.
-      #
-      # burpsuite is excluded for a different reason: it is a ~700 MB unfree
-      # PortSwigger download whose meta.license has redistributable = false, and
-      # everything the build job builds is pushed to the *public* ctftools cache.
-      ciExclude = [ "cross2" "burpsuite" ];
-
-      # These live in passthrough.nix but no longer produce the stock nixpkgs
-      # output, so cache our repaired derivations rather than assuming the
-      # official cache has them.
-      ciOverriddenPassthroughs = [ "dirsearch" ];
+      canRedistribute = name:
+        let licenses = lib.toList (self.packages.x86_64-linux.${name}.meta.license or [ ]);
+        in licenses != [ ] && lib.all (license: license.redistributable or false) licenses;
 
       passthrough = forAll ({ system, pkgs, ... }: import ./nix/passthrough.nix {
         inherit pkgs;
@@ -121,9 +104,14 @@
         ++ map (n: "crosstool-ng-${n}")
              (lib.subtractLists ctBrokenBuild (builtins.attrNames ctHashes));
     in {
-      # Plain list of attr names for the CI build/docker matrices.
-      ciTargets = lib.sort (a: b: a < b)
-        (lib.subtractLists ciExclude customNames ++ ciOverriddenPassthroughs);
+      # Cross2 builds per target in the toolchain matrix. The large proprietary
+      # Burp Suite download is available to local builds.
+      ciBuildTargets = lib.subtractLists [ "cross2" "burpsuite" ] customNames;
+      ciTargets = builtins.filter canRedistribute self.ciBuildTargets;
+
+      # These two images predate their tools' move to nixpkgs.
+      ciDockerTargets = lib.sort builtins.lessThan
+        (self.ciTargets ++ builtins.filter canRedistribute [ "dirsearch" "kuna" ]);
 
       # Heavy toolchain outputs for the (separate) toolchains CI matrix.
       ciToolchainTargets = toolchainNames;
@@ -238,8 +226,7 @@
       # forces every passthrough's drvPath, so `pkgs.<foo>` disappearing from
       # nixpkgs fails CI with an error naming the attribute instead of shipping
       # a broken `.#<tool>` silently. Deliberately not a build: most underlying
-      # packages are already covered by cache.nixos.org; compatibility
-      # overrides that need a distinct build are promoted into ciTargets.
+      # packages are already covered by cache.nixos.org.
       ciPassthroughCheck = forAll ({ system, pkgs, ... }:
         let
           available = lib.filterAttrs (n: pkg:
