@@ -44,6 +44,7 @@ in
     inherit (pkgs.commix) meta version;
   };
 
+  cyberchef            = pkgs.cyberchef;
   dex2jar              = pkgs.dex2jar;
   dirb                 = pkgs.dirb;
   dirsearch            = pkgs.dirsearch;
@@ -54,6 +55,7 @@ in
   feroxbuster          = pkgs.feroxbuster;
   ffuf                 = pkgs.ffuf;
   foremost             = pkgs.foremost;
+  fq                   = pkgs.fq;
   frida-tools          = pkgs.frida-tools;
 
   # Deliberately *not* `.override { withGuile = true; }`. The pre-nix
@@ -87,8 +89,10 @@ in
   kuna                 = pkgs.kuna;
   mitmproxy            = pkgs.mitmproxy;
   msieve               = pkgs.msieve;
+  multimon-ng          = pkgs.multimon-ng;
   nikto                = pkgs.nikto;
   nmap                 = pkgs.nmap;
+  oletools             = pkgs.oletools;
   one_gadget           = pkgs.one_gadget;
 
   # Upstream ships `pdf-parser.py`; the pre-nix installer renamed it to
@@ -196,12 +200,14 @@ in
   upx                  = pkgs.upx;
   valgrind             = pkgs.valgrind;
   volatility3          = pkgs.volatility3;
+  wasm-tools           = pkgs.wasm-tools;
   wcc                  = pkgs.wcc;
   wfuzz                = pkgs.wfuzz;
   xsstrike             = pkgs.xsstrike;
   xortool              = pkgs.xortool;
   yara                 = pkgs.yara;
   z3                   = pkgs.z3;
+  zeek                 = pkgs.zeek;
 
   # Two repairs in one derivation: expose all four binstubs (see zstegUnwrapped
   # above), and put file(1) on PATH -- zsteg runs `file` on every candidate by

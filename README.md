@@ -103,6 +103,7 @@ Trust me, I was as skeptical as you are for years, but it is the way.
 | binary | [seccomp-tools](https://github.com/david942j/seccomp-tools) | Utilities for seccomp analysis. | <!--tool-->
 | binary | [upx](https://upx.github.io/) | Executable packer and unpacker. | <!--tool-->
 | binary | [valgrind](https://valgrind.org/) | Dynamic instrumentation framework and debugging tools. | <!--tool-->
+| binary | [wasm-tools](https://github.com/bytecodealliance/wasm-tools) | Validates WebAssembly modules and converts them between binary and text formats. | <!--tool-->
 | binary | [wcc](https://github.com/endrazine/wcc) | Witchcraft Compiler Collection for binary analysis. | <!--tool-->
 | mobile | [apktool](https://apktool.org/) | Decodes and rebuilds Android APK resources. | <!--tool-->
 | mobile | [dex2jar](https://github.com/pxb1988/dex2jar) | Tools for Android DEX and Java class files. | <!--tool-->
@@ -113,11 +114,14 @@ Trust me, I was as skeptical as you are for years, but it is the way.
 | forensics | [dislocker](https://github.com/Aorimn/dislocker) | Reads BitLocker-encrypted volumes. | <!--tool-->
 | forensics | [exiftool](https://exiftool.org/) | Reads and writes file metadata. | <!--tool-->
 | forensics | [foremost](https://foremost.sourceforge.net/) | File carver based on headers and footers. | <!--tool-->
+| forensics | [fq](https://github.com/wader/fq) | Queries fields in binary formats such as PNG and MP4 with jq-style expressions. | <!--tool-->
+| forensics | [oletools](https://github.com/decalage2/oletools) | Extracts VBA macros and embedded objects from Microsoft Office documents. | <!--tool-->
 | forensics | [pdf-parser](https://blog.didierstevens.com/programs/pdf-tools/) | Inspects objects and streams in PDF files. | <!--tool-->
 | forensics | [sleuthkit](https://www.sleuthkit.org/) | Filesystem and disk-image analysis toolkit. | <!--tool-->
 | forensics | [testdisk](https://www.cgsecurity.org/wiki/TestDisk) | Partition recovery and file undelete tools. | <!--tool-->
 | forensics | [volatility3](https://github.com/volatilityfoundation/volatility3) | Current memory-forensics framework. | <!--tool-->
 | forensics | [yara](https://virustotal.github.io/yara/) | Pattern-matching engine for malware and forensic artifacts. | <!--tool-->
+| crypto | [cyberchef](https://github.com/gchq/CyberChef) | Browser workbench for chaining decoding, decompression, and other data transformations offline. | <!--tool-->
 | crypto | [hash-identifier](https://github.com/blackploit/hash-identifier) | Identifies likely hash algorithms. | <!--tool-->
 | crypto | [hashcat](https://hashcat.net/hashcat/) | GPU-accelerated password recovery tool. | <!--tool-->
 | crypto | [hydra](https://github.com/vanhauser-thc/thc-hydra) | Parallel network-login cracker. | <!--tool-->
@@ -133,6 +137,7 @@ Trust me, I was as skeptical as you are for years, but it is the way.
 | networking | [socat](http://www.dest-unreach.org/socat/) | Bidirectional relay for sockets and many other streams. | <!--tool-->
 | networking | [sslsplit](https://github.com/droe/sslsplit) | SSL/TLS interception proxy. | <!--tool-->
 | networking | [tshark](https://www.wireshark.org/docs/man-pages/tshark.html) | Command-line packet analyzer from Wireshark. | <!--tool-->
+| networking | [zeek](https://zeek.org/) | Turns packet captures into structured connection, DNS, and other protocol logs. | <!--tool-->
 | web | [commix](https://github.com/commixproject/commix) | Command-injection discovery and exploitation tool. | <!--tool-->
 | web | [dirb](https://dirb.sourceforge.net/) | Web content scanner. | <!--tool-->
 | web | [dirsearch](https://github.com/maurosoria/dirsearch) | Web path scanner. | <!--tool-->
@@ -144,6 +149,7 @@ Trust me, I was as skeptical as you are for years, but it is the way.
 | web | [tor-browser](https://www.torproject.org/download/) | Tor-enabled browser bundle. | <!--tool-->
 | web | [wfuzz](https://github.com/xmendez/wfuzz) | Web application fuzzer. | <!--tool-->
 | web | [xsstrike](https://github.com/s0md3v/XSStrike) | Cross-site scripting detection and exploitation suite. | <!--tool-->
+| stego | [multimon-ng](https://github.com/EliasOenal/multimon-ng) | Decodes DTMF tones and digital radio signals from audio recordings. | <!--tool-->
 | stego | [pngtools](https://launchpad.net/ubuntu/+source/pngtools) | Utilities for inspecting PNG files. | <!--tool-->
 | stego | [sonic-visualizer](https://www.sonicvisualiser.org/) | Audio visualization and analysis application. | <!--tool-->
 | stego | [stegsolve](http://www.caesum.com/handbook/stego.htm) | Image steganography solver. | <!--tool-->
