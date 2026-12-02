@@ -46,18 +46,7 @@ in
 
   dex2jar              = pkgs.dex2jar;
   dirb                 = pkgs.dirb;
-
-  # dirsearch 0.4.3 imports pkg_resources both while building and at runtime.
-  # Current setuptools has removed that module, while nixpkgs keeps
-  # setuptools_80 specifically for compatibility. Keep the nixpkgs derivation
-  # and swap only that dependency until upstream stops using pkg_resources.
-  dirsearch = py.dirsearch.overridePythonAttrs (old: {
-    build-system = [ py.setuptools_80 ];
-    dependencies = map
-      (dep: if (dep.pname or "") == "setuptools" then py.setuptools_80 else dep)
-      (old.dependencies or [ ]);
-  });
-
+  dirsearch            = pkgs.dirsearch;
   dislocker            = pkgs.dislocker;
   dsniff               = pinnedPkgs.dsniff;
   elfkickers           = pkgs.elfkickers;

@@ -6,14 +6,6 @@
 let
   py = python312Packages;
 
-  # nixpkgs' python-registry is tagged 1.4 upstream but its setup.py still says
-  # 1.3.1, so pythonMetadataCheckPhase fails the build on every interpreter.
-  # The code is fine; only the declared version disagrees. Qiling asks for
-  # `python-registry = "^1.3.1"`, which the 1.3.1 metadata satisfies.
-  python-registry = py.python-registry.overridePythonAttrs (_: {
-    dontCheckPythonMetadata = true;
-  });
-
   # `examples/rootfs` is a git submodule (qilingframework/rootfs) holding the
   # prebuilt guest filesystems every example emulates against; the pre-nix
   # installer pulled it via `git submodule update --init --recursive`, but a

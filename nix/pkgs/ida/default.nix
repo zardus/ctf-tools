@@ -563,6 +563,7 @@ symlinkJoin {
   # ... with the venv-aware idalib-mcp in front of the store one.
   postBuild = ''
     ln -sf ${idalibMcp} $out/bin/idalib-mcp
+    install -Dm644 ${../../../LICENSE} $out/share/licenses/ctf-tools-ida/LICENSE
   '';
 
   meta = with lib; {
@@ -587,7 +588,9 @@ symlinkJoin {
       headless/idalib and MCP-driven use.
     '';
     mainProgram = "ida";
-    license = licenses.unfree;
+    # The output contains the repository's launcher and the MIT-licensed MCP
+    # package. Hex-Rays supplies IDA separately to each user.
+    license = [ licenses.bsd3 idaProMcp.meta.license ];
     platforms = platforms.linux;
   };
 }
