@@ -178,8 +178,8 @@ let
       # that took out seven toolchain legs. Since ct-ng carries a checksum for
       # every (component, format) pair, pinning the filenames back to the
       # preferred formats pins the bytes: this walks $out, finds each file's
-      # package by its checksum entry, and demands the first format listed in
-      # the package's descriptor that has a checksum. Anything else is deleted
+      # package by its checksum entry, and demands the first supported format
+      # in the package's descriptor that has a checksum. Anything else is deleted
       # so the retry loop can re-fetch it -- from a Nix-fetched seed copy when
       # we ship one (see seedTarballs above), from the mirrors otherwise.
       # (If a pin was ever *made* from a non-preferred format, this turns that
@@ -200,6 +200,10 @@ let
           for e in $fmts; do base="''${base%"$e"}"; done
           want=""
           for e in $fmts; do
+            # ct-ng only offers .tar.lz when its configure script found lzip.
+            if [ "$e" = .tar.lz ] && ! grep -qx 'CT_CONFIGURE_has_lzip=y' .config; then
+              continue
+            fi
             if grep -qF "sha512 $base$e " "$chk"; then want="$base$e"; break; fi
           done
           [ -n "$want" ] && [ "$name" != "$want" ] || continue
