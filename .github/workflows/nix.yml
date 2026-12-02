@@ -5,6 +5,7 @@ name: Nix build & cache
 
 on:
   push:
+    branches: [master]
   pull_request:
   schedule:
     - cron: "0 0 * * *"
@@ -30,7 +31,7 @@ jobs:
       images: ${{ steps.list.outputs.images }}
       toolchains: ${{ steps.list.outputs.toolchains }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: cachix/install-nix-action@v32
         with:
           extra_nix_config: |
@@ -65,7 +66,7 @@ jobs:
     name: README tool table matches the flake
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: cachix/install-nix-action@v32
         with:
           extra_nix_config: |
@@ -86,7 +87,7 @@ jobs:
     name: build .#default (nix profile install .)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Free up disk space
         run: |
           sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android \
@@ -108,7 +109,7 @@ jobs:
     name: manage-tools (ubuntu)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: cachix/install-nix-action@v32
         with:
           extra_nix_config: |
@@ -162,7 +163,7 @@ jobs:
         tool: ${{ fromJSON(needs.tools.outputs.tools) }}
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Free up disk space
         run: |
           sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android \
@@ -172,7 +173,7 @@ jobs:
           extra_nix_config: |
             experimental-features = nix-command flakes
             accept-flake-config = true
-      - uses: cachix/cachix-action@v15
+      - uses: cachix/cachix-action@v17
         if: contains(fromJSON(needs.tools.outputs.cache), matrix.tool)
         with:
           name: ctftools
@@ -184,7 +185,7 @@ jobs:
     name: toolchain ${{ matrix.tool }}
     needs: tools
     # Heavy gcc+libc-from-source builds (cross2 + all crosstool-ng samples). Don't
-    # re-run the whole fleet on every PR sync — build on push, nightly, and manual.
+    # re-run the whole fleet on every PR sync — build on master pushes, nightly, and manual runs.
     if: github.event_name != 'pull_request'
     # Best-effort: many of these are 30-year-old ports or heavy distro toolchains
     # that don't build on a modern host. A failed leg records the fact and caches
@@ -203,7 +204,7 @@ jobs:
         tool: ${{ fromJSON(needs.tools.outputs.toolchains) }}
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Free up disk space
         run: |
           sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android \
@@ -215,7 +216,7 @@ jobs:
           extra_nix_config: |
             experimental-features = nix-command flakes
             accept-flake-config = true
-      - uses: cachix/cachix-action@v15
+      - uses: cachix/cachix-action@v17
         with:
           name: ctftools
           authToken: '${{ secrets.CACHIX_AUTH_TOKEN }}'
@@ -267,11 +268,11 @@ jobs:
           EOF
           echo "NAME=$NAME" >> "$GITHUB_ENV"
           cat Dockerfile
-      - uses: docker/login-action@v3
+      - uses: docker/login-action@v4
         with:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
-      - uses: docker/setup-buildx-action@v3
+      - uses: docker/setup-buildx-action@v4
       - name: Build & push ctftools/${{ env.NAME }}
         run: |
           for attempt in 1 2 3 4 5; do
