@@ -83,8 +83,8 @@ py.buildPythonApplication rec {
   # Manticore shells out to an external SMT solver executable (it does not use
   # the z3 python bindings for solving); put the `z3` binary on its PATH.
   makeWrapperArgs = [
-    "--set PROTOCOL_BUFFERS_PYTHON_IMPLEMENTATION python"
-    "--prefix PATH : ${lib.makeBinPath [ z3 ]}"
+    "--set" "PROTOCOL_BUFFERS_PYTHON_IMPLEMENTATION" "python"
+    "--prefix" "PATH" ":" (lib.makeBinPath [ z3 ])
   ];
 
   # The test suite needs network / solc and heavy fixtures.
